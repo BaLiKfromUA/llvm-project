@@ -3256,6 +3256,7 @@ TEST_P(TransferTest, StdForwardPropagatesLocation) {
       A Foo;
       A &LRef = std::forward<A &>(Foo);
       A &&RRef = std::forward<A>(Foo);
+      A &&RRef2 = std::forward<A>(static_cast<A &&>(Foo));
       // [[p]]
     }
   )";
@@ -3270,6 +3271,7 @@ TEST_P(TransferTest, StdForwardPropagatesLocation) {
             getLocForDecl<RecordStorageLocation>(ASTCtx, Env, "Foo");
         EXPECT_EQ(&getLocForDecl(ASTCtx, Env, "LRef"), &FooLoc);
         EXPECT_EQ(&getLocForDecl(ASTCtx, Env, "RRef"), &FooLoc);
+        EXPECT_EQ(&getLocForDecl(ASTCtx, Env, "RRef2"), &FooLoc);
       });
 }
 
