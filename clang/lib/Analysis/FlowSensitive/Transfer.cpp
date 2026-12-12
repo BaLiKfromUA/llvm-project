@@ -709,7 +709,6 @@ public:
     // debugtrap, and unreachable) are handled by CFG construction.
     if (const unsigned BuiltinID = S->getBuiltinCallee();
         BuiltinID == Builtin::BImove || BuiltinID == Builtin::BIforward) {
-      // These return a reference to their argument.
       assert(S->getNumArgs() == 1);
 
       const Expr *Arg = S->getArg(0);
