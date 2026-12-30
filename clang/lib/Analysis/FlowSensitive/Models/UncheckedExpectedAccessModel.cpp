@@ -70,17 +70,7 @@ static const CXXRecordDecl *getReceiverExpectedClass(const Expr *Receiver) {
   if (Receiver == nullptr)
     return nullptr;
 
-  // Skip the implicit conversion to the class that declares the method.
-  Receiver = Receiver->IgnoreParens();
-  while (const auto *Cast = dyn_cast<ImplicitCastExpr>(Receiver)) {
-    if (Cast->getCastKind() != CK_UncheckedDerivedToBase &&
-        Cast->getCastKind() != CK_DerivedToBase &&
-        Cast->getCastKind() != CK_NoOp)
-      break;
-    Receiver = Cast->getSubExpr()->IgnoreParens();
-  }
-
-  QualType Ty = Receiver->getType();
+  QualType Ty = Receiver->IgnoreParenBaseCasts()->getType();
   if (Ty->isPointerType())
     Ty = Ty->getPointeeType();
   return isExpectedType(Ty) ? Ty->getAsCXXRecordDecl() : nullptr;
@@ -473,8 +463,8 @@ diagnoseAccess(SourceLocation AccessLoc, UncheckedExpectedAccessKind Kind,
                const Expr *Receiver, const RecordStorageLocation *ExpectedLoc,
                const Environment &Env) {
   if (ExpectedLoc != nullptr) {
-    // The object may still be of a derived class, e.g. after an explicit cast,
-    // whose location has no "has_value" field.
+    // The object may still be of a derived class, e.g. when accessed through a
+    // reference to its base, whose location has no "has_value" field.
     if (!isExpectedType(ExpectedLoc->getType()))
       return {};
     if (auto *HasValueVal = Env.get<BoolValue>(locForHasValue(*ExpectedLoc))) {

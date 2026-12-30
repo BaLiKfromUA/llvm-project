@@ -200,6 +200,8 @@ TEST_P(UncheckedExpectedAccessTest, DerivedClassIsNotAnalyzed) {
       *arr[i];
       arr[i]->foo();
       arr[i].error();
+      static_cast<$ns::expected<Foo, int> &>(Make<Derived &>()).value();
+      static_cast<$ns::expected<Foo, int> *>(Make<Derived *>())->error();
     }
   )");
 }
